@@ -1,5 +1,7 @@
 # agent-skills
 
+[![check](https://github.com/jorgeados/agent-skills/actions/workflows/check.yml/badge.svg)](https://github.com/jorgeados/agent-skills/actions/workflows/check.yml)
+
 Ten skills for coding agents. Together they take a product problem to ranked ideas, a demand-tested build plan and a supervised build. They run in Claude Code, with the Codex CLI as a second model family for judging and review and the Cursor CLI as an optional builder.
 
 Each skill is a folder under [`skills/`](skills/) with a `SKILL.md`, and some have scripts and reference files. Most of the code is in idea-tournament and product-loop.
