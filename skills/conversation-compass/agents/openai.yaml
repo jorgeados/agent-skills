@@ -1,0 +1,7 @@
+interface:
+  display_name: "Conversation Compass"
+  short_description: "Plain-language recap, timeline, and next steps"
+  default_prompt: "Use $conversation-compass to reorient this conversation with a plain-language recap, timeline, and concrete next steps."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Product Loop"
+  short_description: "Problem or idea to a demand-tested build plan"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Skill Everywhere"
+  short_description: "Install a skill in every app and on the web"
+policy:
+  allow_implicit_invocation: true

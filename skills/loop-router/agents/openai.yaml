@@ -1,0 +1,4 @@
+interface:
+  display_name: "Loop Router"
+  short_description: "Choose the lightest useful agent loop or combination"
+  default_prompt: "Use $loop-router to decide whether this task needs a loop, choose the lightest useful architecture or combination, and apply it within the task scope."

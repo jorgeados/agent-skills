@@ -1,0 +1,36 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Skill front matter and leak check
+        run: python3 scripts/check_skills.py
+
+      - name: Syntax check (py_compile, bash -n, node --check)
+        run: python3 scripts/check_syntax.py
+
+      - name: product-loop tests (state.py, codex_round.sh)
+        run: python3 -m unittest discover -s skills/product-loop/tests -v
+
+      - name: idea-tournament pure-block tests
+        run: node --test skills/idea-tournament/tests/pure_block.test.js
