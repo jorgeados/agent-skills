@@ -85,7 +85,7 @@ The Workflow tool runs the script in the background. When it ends, a task notifi
 - the notification's `<output-file>`: JSON whose `result` key holds the script's return value;
 - the run record `~/.claude/projects/<project>/<session>/workflows/<Run ID>.json`, also with a `result` key.
 
-`helper extract` reads either file, or a bare result. These two locations were observed on this Mac on 2026-10-25; they are not a documented interface. If neither file exists, resume the run (below), which replays the finished agents at no cost and returns the result again.
+`helper extract` reads either file, or a bare result. These two locations were observed on the author's Mac on 2026-10-25; they are not a documented interface. If neither file exists, resume the run (below), which replays the finished agents at no cost and returns the result again.
 
 The result's keys, small parts first, because the notification shows only the start. The first key, `next`, names step 7, so an agent that lost the skill's steps still runs `helper extract` on the output file:
 
@@ -126,7 +126,7 @@ The result's keys, small parts first, because the notification shows only the st
 
 If a run stops (a crash, a closed session, a usage or session limit), call the Workflow tool again with the same `scriptPath`, the args.json object unchanged (same `run_tag`), and `resumeFromRunId` set to the Run ID in launch.md. Finished agents replay from the run's journal at once; the rest run live. A changed prompt or argument breaks the replay from that agent on, so pass args.json exactly.
 
-After a usage or session limit, wait until it resets, then resume. Check first how the dead agents were recorded, in `~/.claude/projects/<project>/<session>/subagents/workflows/<Run ID>/journal.jsonl`. On this Mac, the journal of a run that hit a session limit on 2026-10-21 recorded each of its 160 dead agents as a `failed` line with no result, so a resume has no cached answer for them and should run them live. If the dead agents show `result` lines with a null result instead, a resume would replay the failures: start a new run with a new run tag.
+After a usage or session limit, wait until it resets, then resume. Check first how the dead agents were recorded, in `~/.claude/projects/<project>/<session>/subagents/workflows/<Run ID>/journal.jsonl`. On the author's Mac, the journal of a run that hit a session limit on 2026-10-21 recorded each of its 160 dead agents as a `failed` line with no result, so a resume has no cached answer for them and should run them live. If the dead agents show `result` lines with a null result instead, a resume would replay the failures: start a new run with a new run tag.
 
 A completed run (`ok: true`) can still carry empty judge slots. When they exceed about 10% of the judgments, do not present the shortlist: resume after the limit resets, as above.
 

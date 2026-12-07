@@ -1,4 +1,4 @@
-# Using Product Loop on this machine
+# Using product-loop
 
 product-loop takes a problem, or a rough idea for an app, startup or product, to a build plan that real target users have tested, that was researched against today's rivals and technology, that Codex approved byte for byte, and that a builder with no context can build from. It runs in **Claude Code**. Claude leads; Codex, a fresh headless Claude and (once its sign-in works) Gemini act as outside judges. For technical work whose demand nobody doubts, use `/claudex-loop` instead.
 

@@ -93,6 +93,7 @@ class CodexRoundTests(unittest.TestCase):
                    FAKE_CODEX_LOG=str(self.log), FAKE_CODEX_MCP=MCP_LIST, FAKE_CODEX_THREAD=THREAD,
                    CODEX_HOME=str(self.codex_home))
         env.pop("PL_CODEX_EFFORT", None)
+        env.pop("PL_CODEX_MODEL", None)
         env.pop("PL_CODEX_TIMEOUT", None)
         env.update(extra)
         return env
@@ -155,6 +156,20 @@ class CodexRoundTests(unittest.TestCase):
         with_effort, without = self.exec_calls()
         self.assertTrue(contains(with_effort, ["-c", 'model_reasoning_effort="low"']), with_effort)
         self.assertFalse(any(arg.startswith("model_reasoning_effort") for arg in without), without)
+
+    def test_model_is_passed_only_when_set(self):
+        self.call("once", self.run, "prompt.md", "a.txt", PL_CODEX_MODEL="some-model-1.2")
+        self.call("once", self.run, "prompt.md", "b.txt")
+        with_model, without = self.exec_calls()
+        self.assertTrue(contains(with_model, ["-m", "some-model-1.2"]), with_model)
+        self.assertEqual(with_model[-1], "-")
+        self.assertNotIn("-m", without)
+
+    def test_a_model_name_with_other_characters_is_refused_before_any_call(self):
+        result = self.call("once", self.run, "prompt.md", "a.txt", PL_CODEX_MODEL="bad name; rm -rf x")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("PL_CODEX_MODEL", result.stderr)
+        self.assertEqual(self.exec_calls(), [])
 
     def test_the_server_list_falls_back_to_config_section_names(self):
         (self.codex_home / "config.toml").write_text(

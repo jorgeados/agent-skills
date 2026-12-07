@@ -6,7 +6,8 @@
 # Relative prompt and out paths are read from <run>. Every mode runs from <run>, because
 # `codex exec resume` only finds threads started in the same folder.
 # Env: PL_CODEX_TIMEOUT (seconds, default 1800); PL_CODEX_EFFORT (unset keeps ~/.codex/config.toml,
-#      else adds -c model_reasoning_effort="<value>").
+#      else adds -c model_reasoning_effort="<value>"); PL_CODEX_MODEL (unset keeps the config model,
+#      else adds -m <name>, for a login that refuses the config model).
 # The last line printed is exactly one status line:
 #   OK round=<r> verdict=APPROVED|REVISE|MISSING thread=<uuid|none> sha256=<h12|none> time=<s>s
 #   FAILED round=<r> reason=<text>
@@ -16,7 +17,7 @@
 # Read-only flags copied from codex-review (verified there on 2026-06-04); keep them in sync with it:
 # `codex exec` gets -s read-only; `codex exec resume` rejects -s, so it gets -c sandbox_mode="read-only",
 # or it would inherit config.toml's sandbox and could write. The prompt goes on stdin ("-"), which also
-# avoids the non-TTY stdin hang. Never --last (parallel sessions), never -m (the config model is the user's).
+# avoids the non-TTY stdin hang. Never --last (parallel sessions), and no -m unless PL_CODEX_MODEL is set (the config model is the user's).
 # Isolation flags, the same as idea-tournament's CODEX_ISOLATION (workflow/tournament.js) and
 # model-council's codex seat: the read-only sandbox covers only Codex's own shell and patch tools, while
 # plugins, ChatGPT apps, MCP servers, image generation, hooks and the notify command run outside it. So
@@ -29,13 +30,15 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 TIMEOUT="${PL_CODEX_TIMEOUT:-1800}"
 EFFORT="${PL_CODEX_EFFORT:-}"
+MODEL="${PL_CODEX_MODEL:-}"
 UUID_RE='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
 ROUND="?"
 CODEX_OFF="--disable plugins --disable apps --disable image_generation --disable hooks"
 
 usage() {
   sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
-  echo "env: PL_CODEX_TIMEOUT (default 1800 s), PL_CODEX_EFFORT (default: the config's effort)"
+  echo "env: PL_CODEX_TIMEOUT (default 1800 s), PL_CODEX_EFFORT (default: the config's effort),"
+  echo "     PL_CODEX_MODEL (default: the config's model)"
 }
 
 failed() { echo "FAILED round=$ROUND reason=$*"; exit 1; }
@@ -53,6 +56,9 @@ case "$ROUND" in once) ;; ''|*[!0-9]*|0) echo "ERROR: round must be a positive w
 case "$TIMEOUT" in ''|*[!0-9]*|0) echo "ERROR: PL_CODEX_TIMEOUT must be a positive whole number of seconds" >&2; exit 2 ;; esac
 if [ -n "$EFFORT" ]; then
   case "$EFFORT" in *[!a-z]*) echo "ERROR: PL_CODEX_EFFORT must be a lowercase word, such as high" >&2; exit 2 ;; esac
+fi
+if [ -n "$MODEL" ]; then
+  case "$MODEL" in *[!A-Za-z0-9._-]*) echo "ERROR: PL_CODEX_MODEL must be a plain model name" >&2; exit 2 ;; esac
 fi
 
 # Refuse a bad thread id before any call: a garbage id can silently resume the newest session.
@@ -122,6 +128,7 @@ set -- "$@" --ignore-rules $CODEX_OFF \
   -c skills.include_instructions=false -c 'notify=[]' -c 'shell_environment_policy.inherit="core"'
 for name in $MCP_OFF; do set -- "$@" -c "mcp_servers.$name.enabled=false"; done
 if [ -n "$EFFORT" ]; then set -- "$@" -c "model_reasoning_effort=\"$EFFORT\""; fi
+if [ -n "$MODEL" ]; then set -- "$@" -m "$MODEL"; fi
 set -- "$@" -
 rm -f "$VERDICT"
 
