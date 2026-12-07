@@ -850,14 +850,14 @@ function codexFiles(run, runTag, round, index, slot) {
   return { dir, base, prompt: `${base}.prompt.txt`, schema: `${base}.schema.json`, out: `${base}.out.json`, log: `${base}.log` }
 }
 
-// The Codex flags match model-council's codex seat (scripts/council.sh): plugins,
+// The Codex flags match blind-council's codex seat (scripts/council.sh): plugins,
 // ChatGPT apps, image generation, hooks, the notify command, exec-policy rules,
 // every MCP server and the skills list are turned off, because they run outside
 // the read-only sandbox or would tell the judge that a tournament exists. The
 // judge's shell inherits only core environment variables (PATH, HOME and the
 // like), so no token from this session and no CLAUDECODE variable reaches it.
 const CODEX_ISOLATION = "--ignore-rules --disable plugins --disable apps --disable image_generation --disable hooks -c skills.include_instructions=false -c 'notify=[]' -c 'shell_environment_policy.inherit=\"core\"'"
-// model-council's run_limited watchdog on one line, with no single quote so it
+// blind-council's run_limited watchdog on one line, with no single quote so it
 // fits inside perl -e '...'. It runs the command in its own process group and,
 // at the time limit, sends TERM to that group and to every descendant read from
 // ps, then KILL 5 seconds later. The codex npm wrapper does not pass an alarm

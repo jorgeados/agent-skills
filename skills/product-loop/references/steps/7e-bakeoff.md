@@ -6,34 +6,38 @@ Adapted in our own words from Compound Engineering's ce-bakeoff and its judging 
 
 **Goal.** Two competing architectures, drafted by two labs from the same brief, judged blind by seats that did not write them; the winner, plus any accepted grafts, becomes the plan's architecture. Claude drafts one design, Codex the other, and a third lab judges when its seat works.
 
-**Runner and fallback.** model-council's `council.sh` (drafts and judges), `scripts/blind.py`, and fresh subagents for the synthesis check. Fallbacks are under Degraded paths.
+**Runner and fallback.** blind-council's `council.sh` (drafts and judges), `scripts/blind.py`, and fresh subagents for the synthesis check. Fallbacks are under Degraded paths.
 
 ## Procedure
 
-`council.sh` below means `~/.claude/skills/model-council/scripts/council.sh`. Start every council run in the background from the main session. Each run needs a new, empty outdir.
+`council.sh` below means `~/.claude/skills/blind-council/scripts/council.sh`. Start every council run in the background from the main session. Each run needs a new, empty outdir. The script names each seat's files there by letter: `a` for codex, `b` for gemini, `c` for claude.
+
+The script checks the wording of its input before it sends anything and exits with code 3 on a lab or model name, on first person, and on words that reveal other reviewers. In a bake-off, vendor and model names are design content, so every run below passes `--lint-allow attribution`; the judge runs pass `--lint-allow attribution,first-person`, because a design may say "I". If a run still exits with code 3, reword the line it names.
 
 1. **Brief.** Write `work/bakeoff/brief.md` from Part 1 of `references/templates/bakeoff-brief.md`, and `work/bakeoff/headings.txt` from its Part 3. The brief holds the problem and the pick's card; the finish list and a summary of the golden artifacts; the section 5 budgets and the HARD requirements; the finalists per layer with their evidence, but **no picks and no scores**; the core interface and the constraints; the required headings and the 1,500-word cap. Redact secrets. In confidential mode, ask before the send.
 2. **Drafts.** Both seats get the same prompt and no file access:
 
    ```bash
-   ~/.claude/skills/model-council/scripts/council.sh --mode independent --seats codex,claude \
-     --question <run>/work/bakeoff/brief.md --outdir <run>/work/bakeoff/drafts
+   ~/.claude/skills/blind-council/scripts/council.sh --mode independent --seats codex,claude \
+     --lint-allow attribution --question <run>/work/bakeoff/brief.md --outdir <run>/work/bakeoff/drafts
    ```
 
    A seat whose status is not OK gets one rerun alone (`--seats <seat>`, outdir `work/bakeoff/drafts-<seat>-2`).
 3. **Blind** each draft:
 
    ```bash
-   python3 -I ~/.claude/skills/product-loop/scripts/blind.py <run>/work/bakeoff/drafts/<seat>.md \
+   python3 -I ~/.claude/skills/product-loop/scripts/blind.py <run>/work/bakeoff/drafts/<letter>.md \
      <run>/work/bakeoff/blinded/<seat>.md --headings <run>/work/bakeoff/headings.txt
    ```
+
+   `<letter>` is the seat's file letter (`a` for codex, `c` for claude). The blinded copy takes the seat's name (`codex.md`, `claude.md`), so that it cannot be mistaken for the labels A and B of step 4.
 
    Exit 2 means a required heading is missing: rerun that seat once. Read each `.removed.txt` sidecar and confirm nothing substantive went.
 4. **Label.** `shasum -a 256 <run>/work/bakeoff/blinded/*.md`. The blinded draft with the lower hash becomes A; the other becomes B. Write the mapping to `work/bakeoff/key.md`. No judge ever sees it, and you read it only after every verdict is in.
 5. **Judge files.** Write `work/bakeoff/judge-AB.md` (A shown first) and `work/bakeoff/judge-BA.md` (B shown first), each laid out as Part 2 of the template: the brief's facts, both designs, the rubric and the reply form. The labels stay the same in both orders.
 6. **Judge chain.**
-   - **Gemini first**, unless this session already saw `gemini.status` report UNAVAILABLE or FAILED: run `--seats gemini` on `judge-AB.md` with outdir `work/bakeoff/judge-AB-gemini`. When its status is OK, run it on `judge-BA.md` with outdir `work/bakeoff/judge-BA-gemini`. If the same design wins in both orders, it wins. If the orders disagree, or the seat is not OK, run the crossed pair.
-   - **Crossed pair** (today's default, while the gemini seat is unavailable): run `--seats codex,claude` on each judge file, with outdirs `work/bakeoff/judge-AB-crossed` and `work/bakeoff/judge-BA-crossed`. That gives four verdicts. Read `key.md` only after all four arrive.
+   - **Gemini first**, unless this session already saw `b.status`, the gemini seat's status file, report UNAVAILABLE or FAILED: run `--seats gemini` on `judge-AB.md` with outdir `work/bakeoff/judge-AB-gemini`. When its status is OK, run it on `judge-BA.md` with outdir `work/bakeoff/judge-BA-gemini`. If the same design wins in both orders, it wins. If the orders disagree, or the seat is not OK, run the crossed pair.
+   - **Crossed pair** (the path when the gemini seat is unavailable): run `--seats codex,claude` on each judge file, with outdirs `work/bakeoff/judge-AB-crossed` and `work/bakeoff/judge-BA-crossed`. That gives four verdicts. Read `key.md` only after all four arrive.
      - The same design wins all four: it wins.
      - Each seat prefers its own lab's draft: this is a **lab split**, and the user decides.
      - A seat that names different winners in the two orders counts as a tie.
@@ -67,4 +71,4 @@ python3 -I ~/.claude/skills/product-loop/scripts/state.py record <run> --step 7e
   --set size=lite --note "lite: no trigger fired"
 ```
 
-**Cost:** 25 to 60 min: 1 council run with 2 drafts, then 2 judge runs on Gemini or 4 verdicts on today's crossed pair, and 1 checker.
+**Cost:** 25 to 60 min: 1 council run with 2 drafts, then 2 judge runs on Gemini or 4 verdicts on the crossed pair, and 1 checker.

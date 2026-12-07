@@ -18,7 +18,7 @@ Use the tools exposed by the active host. Check availability before selecting an
 
 Native goal commands, timers, hooks, agent teams, and named review commands are optional facilities. Verify their existence and contract before using them; names from a video are not portable APIs. This skill does not create a native Codex goal unless the user explicitly requests one, or a scheduled/background run unless requested. Do not launch another agent CLI to evade the current host's delegation or permission limits.
 
-When the task already uses a test-first, review, or spec-queue workflow, let that workflow execute its stages. This router chooses loop structure and fills a missing stage only where useful. It has no dependency on particular skills such as `loop-factory`, `tdd`, or `model-council`; consult installed skills only when their actual scope fits.
+When the task already uses a test-first, review, or spec-queue workflow, let that workflow execute its stages. This router chooses loop structure and fills a missing stage only where useful. It has no dependency on particular skills such as `loop-factory`, `tdd`, or `blind-council`; consult installed skills only when their actual scope fits.
 
 ## Sources
 

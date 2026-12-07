@@ -19,7 +19,7 @@
 # or it would inherit config.toml's sandbox and could write. The prompt goes on stdin ("-"), which also
 # avoids the non-TTY stdin hang. Never --last (parallel sessions), and no -m unless PL_CODEX_MODEL is set (the config model is the user's).
 # Isolation flags, the same as idea-tournament's CODEX_ISOLATION (workflow/tournament.js) and
-# model-council's codex seat: the read-only sandbox covers only Codex's own shell and patch tools, while
+# blind-council's codex seat: the read-only sandbox covers only Codex's own shell and patch tools, while
 # plugins, ChatGPT apps, MCP servers, image generation, hooks and the notify command run outside it. So
 # every mode turns them all off, --ignore-rules drops exec-policy rules that could let a command run
 # unsandboxed, the reviewer's shell inherits only core environment variables (PATH, HOME and the like),
@@ -88,7 +88,7 @@ fi
 mkdir -p .codex || failed "cannot create $RUN_ABS/.codex"
 
 # Prints the name of each MCP server Codex would start for the reviewer, one per line (as in
-# model-council's codex seat). config.toml can hold tokens, so the fallback prints section names only.
+# blind-council's codex seat). config.toml can hold tokens, so the fallback prints section names only.
 codex_mcp_servers() {
   codex mcp list --json $CODEX_OFF 2>/dev/null \
     | python3 -I -c 'import json, sys
@@ -132,7 +132,7 @@ if [ -n "$MODEL" ]; then set -- "$@" -m "$MODEL"; fi
 set -- "$@" -
 rm -f "$VERDICT"
 
-# ---- watchdog: copied from model-council/scripts/council.sh (run_limited); keep in sync ----
+# ---- watchdog: copied from blind-council's scripts/council.sh (run_limited); keep in sync ----
 # idea-tournament's WATCHDOG (workflow/tournament.js) is the same code on one line.
 # run_limited <seconds> <command...>: run the command in its own process group and cap
 # its run time. On timeout, TERM the whole group and every descendant of the command,

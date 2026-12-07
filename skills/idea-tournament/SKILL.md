@@ -101,7 +101,7 @@ Done when every listed pair has a decision and the helper prints the field size.
    codex mcp list --json --disable plugins --disable apps 2>/dev/null | python3 -I -c 'import json,sys; print(json.dumps([s["name"] for s in json.load(sys.stdin) if isinstance(s,dict) and s.get("enabled") and s.get("name")]))'
    ```
 
-   Put the printed list in `config.codex_mcp_off`. If it prints nothing, run model-council's fallback, which prints the server names and nothing else; `~/.codex/config.toml` can hold tokens, so never print the file itself:
+   Put the printed list in `config.codex_mcp_off`. If it prints nothing, run blind-council's fallback, which prints the server names and nothing else; `~/.codex/config.toml` can hold tokens, so never print the file itself:
 
    ```bash
    sed -n 's/^\[mcp_servers\.\([^].]*\)\][[:space:]]*$/\1/p' ~/.codex/config.toml
@@ -146,8 +146,8 @@ Done when the files are on disk with matching line counts, and `helper settle "<
 ### 8. Shortlist and rerank
 
 1. Show the shortlist table the helper printed, then the warnings, then the path of shortlist.md.
-2. In the same message, ask the user to rerank (their own order, ideas to drop, or the order as it is), and offer once, as a cross-check before they answer, `model-council` in independent mode on the top 3 cards.
-3. When the user takes the council, write the brief and the top 3 cards to `<tdir>/council-question.md`, without ranks, points or judge reasons, and end it with the question "Which of these ideas would you build first, and why?". Invoke `model-council` with the Skill tool and args `--mode independent --question "<tdir>/council-question.md" --outdir "<tdir>/council"`. In confidential mode, the cards then go to OpenAI and Google, which needs the user's yes. Show the council's answer before the user reranks.
+2. In the same message, ask the user to rerank (their own order, ideas to drop, or the order as it is), and offer once, as a cross-check before they answer, `blind-council` in independent mode on the top 3 cards.
+3. When the user takes the council, write the brief and the top 3 cards to `<tdir>/crosscheck-question.md`, without ranks, points or judge reasons, and end it with the question "Which of these ideas would you build first, and why?". Invoke `blind-council` with the Skill tool and args `--mode independent --question "<tdir>/crosscheck-question.md" --outdir "<tdir>/crosscheck"`. The file and folder names say nothing about a council, because a seat that finds them should learn nothing from them. In confidential mode, the cards then go to OpenAI and Google, which needs the user's yes. Show the council's answer before the user reranks.
 4. Write the user's answer into the Human rank column of shortlist.md (1 = build first; blank = dropped), and add a line under the table: `Human rerank, <date>: <IDs in order>`. A pick from outside the top K gets its own row under the others, with its tournament rank and its Human rank.
 5. Name the next step: test the user's first pick with about 15 target users, because their average purchase intent is a validated measure of idea value (Kornish & Ulrich, 2014, cited by [Girotra et al.](https://mackinstitute.wharton.upenn.edu/wp-content/uploads/2023/08/LLM-Ideas-Working-Paper.pdf)). Inside product-loop, that is its demand step.
 
@@ -171,7 +171,7 @@ The low end assumes no splits; the high end assumes every match splits. One isol
 - **The brief** is the problem, the user's constraints and the evidence summary. Every judge reads it.
 - **Judges stay blind.** The judge prompt holds only the brief and the two idea cards with their prior-art summaries: no IDs, adhd scores, frames, standings, or mention of other judges or models. Claude judges also receive the user's CLAUDE.md, as every Workflow agent does, and likely the skills list, so this skill's description names no judges or models. Any edit to the judge prompt or to the description keeps it that way.
 - **Novelty comes from the prior-art check.** When you summarize, quote the novelty distance and the nearest match.
-- **Codex runs read-only and isolated, once per judgment,** with the flags of model-council's codex seat: exec-policy rules (`--ignore-rules`), plugins, apps, image generation, hooks, the notify command, MCP servers and the skills list turned off, and `shell_environment_policy.inherit="core"`, so its shell gets no session token and no `CLAUDECODE` variable. It starts from an empty temporary folder, under model-council's watchdog, which stops Codex and every process it started at the time limit. A failed call hands its slot to a Claude judge, and the tables say so. When Codex fails on all of its first 3 or more judgments, or on 4 in a row, Claude judges every later round.
+- **Codex runs read-only and isolated, once per judgment,** with the flags of blind-council's codex seat: exec-policy rules (`--ignore-rules`), plugins, apps, image generation, hooks, the notify command, MCP servers and the skills list turned off, and `shell_environment_policy.inherit="core"`, so its shell gets no session token and no `CLAUDECODE` variable. It starts from an empty temporary folder, under blind-council's watchdog, which stops Codex and every process it started at the time limit. A failed call hands its slot to a Claude judge, and the tables say so. When Codex fails on all of its first 3 or more judgments, or on 4 in a row, Claude judges every later round.
 - **Every `agent()` call in the script passes `model: 'opus'`**, the user's pin from claudex-loop. Effort stays at the default.
 - **A dropped citation counts for nothing.** Say so whenever you report one.
 - **A Claude-only run is labelled as one.** With Codex out, the ranking comes from the same model family that wrote the ideas.

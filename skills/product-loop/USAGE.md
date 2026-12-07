@@ -104,7 +104,7 @@ At step 8 Claude copies the build packet (PLAN.md, builder-check.md, PLAN-REVIEW
 
 ## Troubleshooting
 
-- **The Gemini seat reports UNAVAILABLE.** This Google account needs `GOOGLE_CLOUD_PROJECT` set; the fix is in `~/.claude/skills/model-council/references/setup.md`. Until then, product-loop uses crossed Codex and Claude judges and lists `gemini:cross` in the PLAN.md banner.
+- **The Gemini seat reports UNAVAILABLE.** The seat needs `GEMINI_API_KEY`, your own key from Google AI Studio, in the environment; `~/.claude/skills/blind-council/references/setup.md` has the details. Until then, product-loop uses crossed Codex and Claude judges and lists `gemini:cross` in the PLAN.md banner.
 - **OpenAlex shows no tools.** It needs sign-in: type `/mcp` in Claude Code and authorize OpenAlex. Until then, citations are checked by opening each page.
 - **last30days returns little.** Ask Claude to run last30days's doctor health check, which names broken or missing sources; step 1's researchers carry the load meanwhile.
 - **state.py refuses a record.** Each refusal names what is missing; the rules are in `references/state-format.md`.

@@ -14,7 +14,7 @@ for c in codex claude gemini gh dig curl python3 perl node; do
 codex --version 2>/dev/null
 grep -E '^(model|model_reasoning_effort)[[:space:]]*=' ~/.codex/config.toml 2>/dev/null
 gh auth status >/dev/null 2>&1 && echo "gh=signed-in" || echo "gh=signed-out"
-for s in adhd idea-tournament tech-teardown model-council startup-design last30days last-20-percent junior-to-senior \
+for s in adhd idea-tournament tech-teardown blind-council startup-design last30days last-20-percent junior-to-senior \
          prototype codebase-design strategy-red-team pre-mortem codex-build cursor-build notebooklm claudex-loop; do
   test -f ~/.claude/skills/$s/SKILL.md && printf '%s ' "$s" || printf 'MISSING:%s ' "$s"; done; echo
 ```
@@ -55,9 +55,11 @@ Probe each with ToolSearch. Tool names on hosted servers carry opaque prefixes, 
 
 GitHub data comes from the `gh` CLI: `gh search repos`, `gh search code` and `gh api`. Exa has no code-search tool here.
 
-**Gemini seat.** Do not probe it separately. Include it in the first council run of each session (steps 4 and 7e say where); its `<outdir>/gemini.status` then says whether it works, and an unavailable seat fails fast without stopping the others. Write that status on the Tools line, and leave the seat out of later runs in the same session when it was UNAVAILABLE or FAILED. Today it reports UNAVAILABLE until the user sets `GOOGLE_CLOUD_PROJECT`; the fix is in `~/.claude/skills/model-council/references/setup.md`.
+**Council files and blinding check.** blind-council's `council.sh` names each seat's files in the outdir by letter: `a.md` and `a.status` for codex, `b.*` for gemini, `c.*` for claude. A status begins with OK, UNAVAILABLE or FAILED. Before it sends anything, the script checks the wording of its input and exits with code 3 when it finds a lab or model name, first person, a word that reveals other reviewers, or verdict pressure. Reword the line it names; when the word is content that must stay, pass it with `--lint-allow`. Steps 4, 7e and 7j say which runs need that.
 
-**Tools line example:** `- Tools (probed 2026-10-25): exa yes · alphaxiv yes · hf yes · openalex needs /mcp sign-in · deepwiki yes · gh signed-in · codex yes (gpt-6.1-sol, xhigh) · gemini seat UNAVAILABLE (needs GOOGLE_CLOUD_PROJECT) · claude yes · last30days yes · deep-research no · siblings all present · pointers ok`
+**Gemini seat.** Do not probe it separately. Include it in the first council run of each session (steps 4 and 7e say where); its `<outdir>/b.status` then says whether it works, and an unavailable seat fails fast without stopping the others. Write that status on the Tools line, and leave the seat out of later runs in the same session when it was UNAVAILABLE or FAILED. It reports UNAVAILABLE until `GEMINI_API_KEY`, the user's own key from Google AI Studio, is set in the environment; `~/.claude/skills/blind-council/references/setup.md` has the details.
+
+**Tools line example:** `- Tools (probed 2026-10-25): exa yes · alphaxiv yes · hf yes · openalex needs /mcp sign-in · deepwiki yes · gh signed-in · codex yes (gpt-6.1-sol, xhigh) · gemini seat UNAVAILABLE (no GEMINI_API_KEY) · claude yes · last30days yes · deep-research no · siblings all present · pointers ok`
 
 ## Fallbacks
 

@@ -54,7 +54,7 @@ _Read when 7j runs, runs again, or is imported._
 
 ## Degraded review (Codex CLI missing)
 
-Run `~/.claude/skills/model-council/scripts/council.sh --mode review --artifact <run>/PLAN.md --seats gemini --outdir <run>/.codex/degraded-review-<n>` in the background; use `--seats claude` when the gemini seat is unavailable. Its SOUND / SOUND_WITH_GAPS / FLAWED verdict stands in for Codex's. Revise for its errors and run it once more. Proceed only on the user's quoted yes, recorded as `waived` with `review=DEGRADED-REVIEW`; the PLAN.md banner lists the degradation.
+Run `~/.claude/skills/blind-council/scripts/council.sh --mode review --artifact <run>/PLAN.md --no-lint --seats gemini --outdir <run>/.codex/degraded-review-<n>` in the background; use `--seats claude` when the gemini seat is unavailable. `--no-lint` skips the script's blinding check, which would stop on the tool and lab names that a plan holds; the seat therefore reads the plan as it is, and this review is a second read, not a blind one. Its SOUND / SOUND_WITH_GAPS / FLAWED verdict stands in for Codex's. Revise for its errors and run it once more. Proceed only on the user's quoted yes, recorded as `waived` with `review=DEGRADED-REVIEW`; the PLAN.md banner lists the degradation.
 
 ## Done when
 

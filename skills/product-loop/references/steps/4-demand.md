@@ -4,7 +4,7 @@ _Read when 4 runs, runs again, or is imported._
 
 **Goal.** A verdict on the pick from real target users, under a decision rule written down and hashed before any answer arrived: GO, NARROW, PIVOT, KILL or DEFER. `demand.md` holds the case.
 
-**Runner and fallback.** product-loop writes `demand.md`. strategy-red-team and pre-mortem run in fresh subagents; without them, the same subagents use the inline methods below (`degraded=redteam:inline`). model-council gives the outside read. The user runs the 15-person test.
+**Runner and fallback.** product-loop writes `demand.md`. strategy-red-team and pre-mortem run in fresh subagents; without them, the same subagents use the inline methods below (`degraded=redteam:inline`). blind-council gives the outside read. The user runs the 15-person test.
 
 **Order of work.** Forcing questions, demand gaps, red team, pre-mortem, outside read, test design and pre-registration, waiting (steps 5 and 6 run meanwhile), scoring, verdict.
 
@@ -68,17 +68,18 @@ It runs in full mode. In lite it runs only when its trigger fires: the red team 
 
 It runs in full mode when the Consent line allows cross-lab CLIs. In lite, offer it once.
 
-1. Write `raw/council-demand-question.md`, blinded as model-council's SKILL.md describes: the evidence summary and the pick's concept card with its price, and nothing that says who wrote them. It asks for the single premise most likely to be false, the observation this week that would settle it, and the cheapest 48-hour test.
-2. Write your own answers, one conclusion per line, to `raw/council-demand-own.md` before any seat runs.
+1. Write `raw/outside-read-question.md`, blinded as blind-council's SKILL.md describes: the evidence summary and the pick's concept card with its price, and nothing that says who wrote them or that several models will read them. It asks for the single premise most likely to be false, the observation this week that would settle it, and the cheapest 48-hour test.
+2. Write your own answers, one conclusion per line, to `raw/outside-read-own.md` before any seat runs.
 3. Start it in the background from the main session:
 
    ```bash
-   ~/.claude/skills/model-council/scripts/council.sh --mode independent --seats codex,claude \
-     --question <run>/raw/council-demand-question.md --outdir <run>/raw/council-demand
+   ~/.claude/skills/blind-council/scripts/council.sh --mode independent --seats codex,claude \
+     --question <run>/raw/outside-read-question.md --outdir <run>/raw/outside-read
    ```
 
-   Add `gemini` to `--seats` unless this session already saw `gemini.status` report UNAVAILABLE or FAILED: a seat that cannot run fails fast and the others still answer. Write the gemini seat's status on the Tools line. A repeat run needs a new, empty outdir.
-4. Read each `<seat>.status` and `<seat>.md`. Build model-council's agreement matrix with your conclusions as the rows, and put it under `## Outside read`. Weigh the claude seat least: it shares the author's lab.
+   Add `gemini` to `--seats` unless this session already saw `b.status`, the gemini seat's status file, report UNAVAILABLE or FAILED: a seat that cannot run fails fast and the others still answer. Write the gemini seat's status on the Tools line. A repeat run needs a new, empty outdir.
+   If the script exits with code 3, its blinding check found a word that could show who wrote the question or that other reviewers exist, and nothing was sent. Reword the line it names. A word that is content, such as a product's name or a quoted customer sentence, stays with `--lint-allow <word>`.
+4. Read each seat's status and answer: `a.status` and `a.md` for codex, `b.*` for gemini, `c.*` for claude. Build blind-council's agreement matrix with your conclusions as the rows, and put it under `## Outside read`. Weigh the claude seat least: it shares the author's lab.
 5. When the outside read does not run, write `skipped: <reason>` under `## Outside read`.
 
 ## 6. Test design

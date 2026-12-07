@@ -93,7 +93,7 @@ skill-everywhere can do this for you. Ask your agent to install a skill folder w
 
 - codex-rethink-grill and ask-codex-while-grill send their packet with a plain one-shot `codex exec`, without the isolation flags above, so Codex runs with the user's full configuration. The agent shows the user the packet first and waits for a yes.
 - cursor-build runs Cursor's agent with `--force --sandbox enabled --trust` in the target workspace, so Cursor can edit files and run commands there inside its sandbox. It does not turn off Cursor's own MCP servers or plugins.
-- model-council, a skill by the same author that puts one question to Codex, Gemini and Claude command-line seats, is not published yet. product-loop calls its `council.sh` in steps 4, 7e and 7j. Without it, step 4 records its outside read as skipped, and lite mode skips step 7e unless one of its triggers fires; in full mode, step 7e has no documented path. idea-tournament only offers it as an optional cross-check.
+- [blind-council](https://github.com/jorgeados/blind-council), the author's review council with Codex, Gemini and Claude seats, lives in its own repository. product-loop calls its `council.sh` in steps 4, 7e and 7j. product-loop was built against that council's private predecessor and has not been run end to end against the public version, which names its output files by letter and checks the wording of its input first. Without the council, step 4 records its outside read as skipped, and lite mode skips step 7e unless one of its triggers fires; in full mode, step 7e has no documented path. idea-tournament only offers it as an optional cross-check.
 - Timings, token counts and model names quoted inside the skills come from single measurements on the author's machine, dated where they appear.
 
 ## Tests and checks
@@ -131,6 +131,8 @@ Some steps call skills by other authors, which are not copied here. [`docs/works
 | junior-to-senior, last-20-percent | Julius Brussee | [JuliusBrussee/skills](https://github.com/JuliusBrussee/skills) | MIT |
 | codebase-design, prototype, to-tickets, implement, grill-me, grilling | Matt Pocock | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT |
 | notebooklm | Teng Lin | [teng-lin/notebooklm-py](https://github.com/teng-lin/notebooklm-py) | MIT |
+
+product-loop and idea-tournament also call [blind-council](https://github.com/jorgeados/blind-council), the author's own review council, which has its own repository.
 
 ## License
 

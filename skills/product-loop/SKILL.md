@@ -99,14 +99,14 @@ Every step file lives in `references/steps/`; `state.py explain <id>` names it a
 | 1 | evidence | Problem evidence | last30days; 1 to 3 evidence researchers; fresh verifier | evidence.md, `raw/evidence-*` | machine check; a thin result is waived only in the user's words |
 | 2 | ideas | Ideas | adhd with `run=`, then U01 | ideas.json, ideas.md | machine check; skipped in the user's words for `field=solo` |
 | 3 | tournament | Prior art, tournament, rerank | idea-tournament with `run=`; the solo collision check for exactly one idea | prior-art.json/.md, tournament.md, shortlist.md | **mandatory** (pick) |
-| 4 | demand | Demand gate | product-loop; strategy-red-team and pre-mortem in fresh subagents; model-council; the user's 15-person test | demand.md, `raw/prereg.md`, `raw/purchase-intent.csv` | **mandatory** (verdict); `waiting` allowed; a skip in the user's words leaves the plan UNTESTED |
+| 4 | demand | Demand gate | product-loop; strategy-red-team and pre-mortem in fresh subagents; blind-council; the user's 15-person test | demand.md, `raw/prereg.md`, `raw/purchase-intent.csv` | **mandatory** (verdict); `waiting` allowed; a skip in the user's words leaves the plan UNTESTED |
 | 5 | competitors | Competitors | startup-design's wave-2 briefs, read in place; tech-teardown with `run=`; fresh verifier | competitor-landscape.md, `competitors/` | optional |
 | 6 | sota | State of the art | technical and academic researchers; fresh verifier | sota.md | optional |
 | 7a | interview | Interview | claudex-loop's Phase 1 method, read in place | `work/decision-map.md`, PLAN.md skeleton | the user's answers |
 | 7b | experience | Experience | last-20-percent in plan mode | PLAN §3, `golden/` | scene pick |
 | 7c | interface | Core interface | codebase-design's Design It Twice | PLAN §7 interface; log section | the user confirms |
 | 7d | selection | Technology selection | selection method; technical researchers | `work/selection/<layer>.md`, PLAN §5, §6 | the user confirms the weights |
-| 7e | bakeoff | Bake-off | model-council drafts (codex and claude seats), blind.py, judge seats | `work/bakeoff/`, log | the user decides a lab split |
+| 7e | bakeoff | Bake-off | blind-council drafts (codex and claude seats), blind.py, judge seats | `work/bakeoff/`, log | the user decides a lab split |
 | 7f | plan | Plan v1 | product-loop and the template | PLAN.md | machine check |
 | 7g | senior | Senior review | junior-to-senior, isolated | PLAN.md v2, log | open product questions |
 | 7h | spike | Spike | prototype, or a measurement spike | `spike/`, PLAN §9, §5 | — |

@@ -1414,8 +1414,8 @@ def exit_7e(model, size, pending):
                 folder = os.path.join(base, entry)
                 if entry.startswith(order) and os.path.isdir(folder):
                     for f in os.listdir(folder):
-                        # Only a seat's answer (<seat>.md) counts. council.sh also leaves prompt.txt, whose
-                        # reply form would match, and <seat>.log; a seat whose status is not OK is ignored.
+                        # Only a seat's answer file (.md) counts. council.sh also leaves prompt.txt, whose
+                        # reply form would match, and the seats' logs; a seat whose status is not OK is ignored.
                         fp = os.path.join(folder, f)
                         if not (f.endswith(".md") and os.path.isfile(fp)):
                             continue
@@ -1425,7 +1425,7 @@ def exit_7e(model, size, pending):
                         if re.search(r"^\W*WINNER:\s*(A|B|TIE)\b", read_text(fp), re.M):
                             found = True
         if not found:
-            problems.append("work/bakeoff/%s*/ holds no judge answer (<seat>.md with an OK status) with a WINNER: line" % order)
+            problems.append("work/bakeoff/%s*/ holds no judge answer (a seat's .md file with an OK status) with a WINNER: line" % order)
     body = log_section(model.run, "Bake-off")
     if body is None or not nonempty(body):
         problems.append("PLAN-REVIEW-LOG.md has no filled ## Bake-off section")
@@ -1781,7 +1781,7 @@ CHECKS = {
     "7b": "PLAN.md section 3 has enough finish-list items (- [ ] F<n>: ... Done when: ...); golden/ holds enough files.",
     "7c": "PLAN-REVIEW-LOG.md has a filled ## Design It Twice section, or the step was skipped.",
     "7d": "each layer under '### Load-bearing layers' in work/decision-map.md has work/selection/<layer>.md with every record label, and its Finalists line names the wildcard.",
-    "7e": "work/bakeoff/ holds brief.md, key.md and a judge answer (<seat>.md with an OK status) with a WINNER: line in judge-AB*/ and judge-BA*/; PLAN-REVIEW-LOG.md has a filled ## Bake-off section; or the step was skipped.",
+    "7e": "work/bakeoff/ holds brief.md, key.md and a judge answer (a seat's .md file with an OK status) with a WINNER: line in judge-AB*/ and judge-BA*/; PLAN-REVIEW-LOG.md has a filled ## Bake-off section; or the step was skipped.",
     "7f": "PLAN.md exists with its title and every heading, in order.",
     "7g": "PLAN-REVIEW-LOG.md ## Senior review records accept or reject for every blocker and major finding (or says 'No blockers or majors').",
     "7h": "PLAN.md section 9 has 'Verdict: CONFIRMED|REFUTED|INCONCLUSIVE' or 'SKIPPED: <reason>'; a Verdict needs a 7h running record with prereg=spike/prereg.md#<h12>, and spike/prereg.md unchanged since then.",
